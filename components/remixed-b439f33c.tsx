@@ -63,7 +63,7 @@ function getAssetNews(symbol: string, newsItems: any[]) {
 
 /* ══════════════════════ AI SERVICE ════════════════════════════════════ */
 function detectEarnings(item: any){const t=((item.title||"")+" "+(item.snippet||"")).toLowerCase();return ERN_KW.some(kw=>t.includes(kw));}
-function detectMarketMovement(asset){return Math.abs(asset.change)>=(MOVE_T[asset.symbol]||2.0);}
+function detectMarketMovement(asset: any){return Math.abs(asset.change)>=(MOVE_T[asset.symbol]||2.0);}
 function detectTopics(item: any){
   const t=((item.title||"")+" "+(item.snippet||"")).toLowerCase();
   return TOPIC_TAGS.filter(tag=>tag.kw.some(kw=>t.includes(kw)));
