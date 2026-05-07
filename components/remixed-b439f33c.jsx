@@ -53,24 +53,19 @@ const FINNHUB_KEY = "d7tgc39r01qugn0ah0l0d7tgc39r01qugn0ah0lg";
 // NewsAPI (server-only, use via your Next.js route.ts proxy)
 
 /* ══════════════════════ LIVE NEWS HELPERS ══════════════════════════════ */
-function extractSource(url: string){try{const h=new URL(url).hostname.replace("www.","");if(h.includes("yahoo"))return"Yahoo Finance";if(h.includes("reuters"))return"Reuters";if(h.includes("bloomberg"))return"Bloomberg";if(h.includes("cnbc"))return"CNBC";if(h.includes("wsj"))return"WSJ";if(h.includes("marketwatch"))return"MarketWatch";if(h.includes("ft.com"))return"FT";const p=h.split(".");return p[p.length-2]||"News";}catch{return"Yahoo Finance";}}
-function getAssetNews(symbol: string, newsItems: any[]) {
-  const kws = ASSET_KEYWORDS[symbol as keyof typeof ASSET_KEYWORDS] || [symbol.toLowerCase()];
+function extractSource(url){try{const h=new URL(url).hostname.replace("www.","");if(h.includes("yahoo"))return"Yahoo Finance";if(h.includes("reuters"))return"Reuters";if(h.includes("bloomberg"))return"Bloomberg";if(h.includes("cnbc"))return"CNBC";if(h.includes("wsj"))return"WSJ";if(h.includes("marketwatch"))return"MarketWatch";if(h.includes("ft.com"))return"FT";const p=h.split(".");return p[p.length-2]||"News";}catch{return"Yahoo Finance";}}
+function getAssetNews(symbol,newsItems){
+  const kws=ASSET_KEYWORDS[symbol]||[symbol.toLowerCase()];
   const isBroad=["SPY","QQQ","TLT","IEF"].includes(symbol);
   const macroKws=["federal reserve","fed","interest rate","inflation","tariff","gdp","recession","rate cut","rate hike","bond","yield"];
   return newsItems.filter(n=>{const t=((n.title||"")+" "+(n.snippet||"")).toLowerCase();if(kws.some(kw=>t.includes(kw)))return true;if(isBroad&&macroKws.some(kw=>t.includes(kw)))return true;return false;});
 }
 
 /* ══════════════════════ AI SERVICE ════════════════════════════════════ */
-function detectEarnings(item: any){const t=((item.title||"")+" "+(item.snippet||"")).toLowerCase();return ERN_KW.some(kw=>t.includes(kw));}
-function detectMarketMovement(asset: any){
-  return Math.abs(asset.change) >= (MOVE_T[asset.symbol as keyof typeof MOVE_T] || 2.0);
-}
-function detectTopics(item: any){
-  const t=((item.title||"")+" "+(item.snippet||"")).toLowerCase();
-  return TOPIC_TAGS.filter(tag=>tag.kw.some(kw=>t.includes(kw)));
-}
-function generateEarningsInsight(item: any){
+function detectEarnings(item){const t=((item.title||"")+" "+(item.snippet||"")).toLowerCase();return ERN_KW.some(kw=>t.includes(kw));}
+function detectMarketMovement(asset){return Math.abs(asset.change)>=(MOVE_T[asset.symbol]||2.0);}
+function detectTopics(item){const t=((item.title||"")+" "+(item.snippet||"")).toLowerCase();return TOPIC_TAGS.filter(tag=>tag.kw.some(kw=>t.includes(kw)));}
+function generateEarningsInsight(item){
   const t=((item.title||"")+" "+(item.snippet||"")).toLowerCase();
   let company="Unknown",symbol="";
   for(const a of ASSETS){if(t.includes(a.symbol.toLowerCase())||t.includes(a.name.split(" ")[0].toLowerCase())){company=a.name;symbol=a.symbol;break;}}
@@ -120,12 +115,11 @@ function HighImpactModal({article,onClose}){if(!article)return null;return(<div 
 ══════════════════════════════════════════════════════════════════════════ */
 function AssetDetailModal({symbol, news, analyses, watchlist, onToggleWatch, onAnalyze, analyzing, onClose}) {
   useEffect(()=>{
-    if(!symbol)return;
     const h=e=>{if(e.key==="Escape")onClose();};
     document.addEventListener("keydown",h);
     document.body.style.overflow="hidden";
     return()=>{document.removeEventListener("keydown",h);document.body.style.overflow="";};
-  },[symbol,onClose]);
+  },[onClose]);
 
   if(!symbol)return null;
   const asset=ASSETS.find(a=>a.symbol===symbol);
