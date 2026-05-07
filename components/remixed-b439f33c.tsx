@@ -54,8 +54,8 @@ const FINNHUB_KEY = "d7tgc39r01qugn0ah0l0d7tgc39r01qugn0ah0lg";
 
 /* ══════════════════════ LIVE NEWS HELPERS ══════════════════════════════ */
 function extractSource(url: string){try{const h=new URL(url).hostname.replace("www.","");if(h.includes("yahoo"))return"Yahoo Finance";if(h.includes("reuters"))return"Reuters";if(h.includes("bloomberg"))return"Bloomberg";if(h.includes("cnbc"))return"CNBC";if(h.includes("wsj"))return"WSJ";if(h.includes("marketwatch"))return"MarketWatch";if(h.includes("ft.com"))return"FT";const p=h.split(".");return p[p.length-2]||"News";}catch{return"Yahoo Finance";}}
-function getAssetNews(symbol,newsItems){
-  const kws=ASSET_KEYWORDS[symbol]||[symbol.toLowerCase()];
+function getAssetNews(symbol: string, newsItems: any[]) {
+  const kws = ASSET_KEYWORDS[symbol as keyof typeof ASSET_KEYWORDS] || [symbol.toLowerCase()];
   const isBroad=["SPY","QQQ","TLT","IEF"].includes(symbol);
   const macroKws=["federal reserve","fed","interest rate","inflation","tariff","gdp","recession","rate cut","rate hike","bond","yield"];
   return newsItems.filter(n=>{const t=((n.title||"")+" "+(n.snippet||"")).toLowerCase();if(kws.some(kw=>t.includes(kw)))return true;if(isBroad&&macroKws.some(kw=>t.includes(kw)))return true;return false;});
