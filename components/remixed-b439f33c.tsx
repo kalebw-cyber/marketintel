@@ -62,10 +62,13 @@ function getAssetNews(symbol: string, newsItems: any[]) {
 }
 
 /* ══════════════════════ AI SERVICE ════════════════════════════════════ */
-function detectEarnings(item){const t=((item.title||"")+" "+(item.snippet||"")).toLowerCase();return ERN_KW.some(kw=>t.includes(kw));}
+function detectEarnings(item: any){const t=((item.title||"")+" "+(item.snippet||"")).toLowerCase();return ERN_KW.some(kw=>t.includes(kw));}
 function detectMarketMovement(asset){return Math.abs(asset.change)>=(MOVE_T[asset.symbol]||2.0);}
-function detectTopics(item){const t=((item.title||"")+" "+(item.snippet||"")).toLowerCase();return TOPIC_TAGS.filter(tag=>tag.kw.some(kw=>t.includes(kw)));}
-function generateEarningsInsight(item){
+function detectTopics(item: any){
+  const t=((item.title||"")+" "+(item.snippet||"")).toLowerCase();
+  return TOPIC_TAGS.filter(tag=>tag.kw.some(kw=>t.includes(kw)));
+}
+function generateEarningsInsight(item: any){
   const t=((item.title||"")+" "+(item.snippet||"")).toLowerCase();
   let company="Unknown",symbol="";
   for(const a of ASSETS){if(t.includes(a.symbol.toLowerCase())||t.includes(a.name.split(" ")[0].toLowerCase())){company=a.name;symbol=a.symbol;break;}}
