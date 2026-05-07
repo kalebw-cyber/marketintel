@@ -1,0 +1,51 @@
+import { NextResponse } from "next/server";
+
+export async function GET(req: Request) {
+  const { searchParams } = new URL(req.url);
+
+  const symbol = searchParams.get("symbol");
+
+  try {
+    let url = "";
+
+    if (symbol) {
+      url = `https://finnhub.io/api/v1/company-news?symbol=${symbol}&from=2026-05-01&to=2026-05-06&token=${process.env.FINNHUB_API_KEY}`;
+    } else {
+      url = `https://newsapi.org/v2/top-headlines?category=business&language=en&pageSize=25&apiKey=${process.env.NEWS_API_KEY}`;
+    }
+
+    const res = await fetch(url, {
+      cache: "no-store",
+    });
+
+    const data = await res.json();
+
+    let articles = [];
+
+    if (symbol) {
+      articles = data.map((a: any) => ({
+        title: a.headline,
+        snippet: a.summary,
+        link: a.url,
+        pubDate: a.datetime
+          ? new Date(a.datetime * 1000).toISOString()
+          : new Date().toISOString(),
+        source: a.source || "Finnhub",
+      }));
+    } else {
+      articles = data.articles.map((a: any) => ({
+        title: a.title,
+        snippet: a.description,
+        link: a.url,
+        pubDate: a.publishedAt,
+        source: a.source?.name || "News",
+      }));
+    }
+
+    return NextResponse.json(articles);
+  } catch (err) {
+    console.log(err);
+
+    return NextResponse.json([]);
+  }
+}
